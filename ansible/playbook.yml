@@ -1,0 +1,14 @@
+---
+- name: Deploy StudentHub Backend
+  hosts: backend
+  become: true
+
+  roles:
+    - backend
+
+- name: Deploy StudentHub Frontend
+  hosts: frontend
+  become: true
+
+  roles:
+    - frontend
