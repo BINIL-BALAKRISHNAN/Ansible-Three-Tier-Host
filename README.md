@@ -1,70 +1,121 @@
-# AWS Three-Tier Architecture Deployment Using Ansible
+# AWS Three-Tier Application Deployment Using Ansible
 
-## Project Overview
+A beginner-friendly DevOps project demonstrating how to deploy a full-stack web application on AWS using **Ansible automation**.
 
-This project demonstrates the deployment of a three-tier web application architecture on AWS using Ansible automation.
+## About the Project
 
-The application is deployed across separate EC2 instances, with a centralized Amazon RDS database for persistent data storage.
+This project demonstrates the deployment of a three-tier web application on AWS using separate EC2 instances for the frontend and backend, with Amazon RDS MySQL as the database.
 
-Ansible is used to automate server configuration, application deployment, dependency installation, service management, and frontend/backend configuration.
+Ansible is used to automate server configuration and application deployment, reducing the need to manually configure each EC2 instance.
+
+The project uses Ansible roles to organize deployment tasks into reusable and manageable components.
+
+### What I Built
+
+- A React frontend hosted using Nginx.
+- A Flask REST API running with Gunicorn.
+- An Amazon RDS MySQL database.
+- Separate EC2 instances for frontend and backend.
+- An Ansible control node to automate deployment.
+- Ansible roles for frontend and backend configuration.
+
+---
 
 ## Architecture
 
-The project follows a three-tier architecture:
+The application follows a three-tier architecture.
 
-1. **Presentation Tier (Frontend)** – Hosts the React application using Nginx.
-2. **Application Tier (Backend)** – Runs the Flask REST API using Gunicorn.
-3. **Database Tier** – Uses Amazon RDS MySQL to store application data.
+| Tier | Technology | Responsibility |
+|---|---|---|
+| Presentation | React + Nginx | Displays the user interface |
+| Application | Flask + Gunicorn | Handles API requests and business logic |
+| Database | Amazon RDS MySQL | Stores application data |
 
-### Architecture Components
-
-| Component | Technology |
-|---|---|
-| Cloud Provider | AWS |
-| Infrastructure | Amazon EC2 |
-| Configuration Management | Ansible |
-| Frontend | React.js |
-| Frontend Web Server | Nginx |
-| Backend | Python Flask |
-| Application Server | Gunicorn |
-| Database | Amazon RDS MySQL |
-| Database Connector | PyMySQL |
-| Operating System | Amazon Linux |
-| Version Control | Git and GitHub |
-
-## Architecture Diagram
+### Architecture Diagram
 
 ```text
-                   Internet
-                      |
-                      |
-                Application URL
-                      |
-                      v
-              Frontend EC2 Instance
-                   (Nginx)
-                      |
-                      |
-                React Application
-                      |
+                       Internet
+                          |
+                          v
+                    User Browser
+                          |
+                          v
+                Frontend EC2 Instance
+                     Nginx
+                       |
+                  React App
+                       |
                   API Requests
-                      |
-                      v
-              Backend EC2 Instance
-                 (Gunicorn)
-                      |
-                      v
-                 Flask API
-                      |
-                      |
-                      v
-                Amazon RDS
-                  (MySQL)
-                      |
-                      v
-                Database
-             student_management
+                       |
+                       v
+                Backend EC2 Instance
+                    Gunicorn
+                       |
+                    Flask API
+                       |
+                       v
+                 Amazon RDS
+                    MySQL
+                       |
+                       v
+               student_management
 ```
+
+### Ansible Deployment Flow
+
+```text
+             Ansible Control Node
+                      |
+                      v
+                site.yml
+                      |
+            +---------+---------+
+            |                   |
+            v                   v
+       Backend Role        Frontend Role
+            |                   |
+            v                   v
+       Backend EC2         Frontend EC2
+            |                   |
+       Flask + Gunicorn     React + Nginx
+            |
+            v
+       Amazon RDS MySQL
+```
+
+---
+
+## AWS Infrastructure
+
+The project uses the following AWS resources:
+
+| Resource | Purpose |
+|---|---|
+| Amazon EC2 | Hosts the application and Ansible control node |
+| Amazon RDS MySQL | Stores application data |
+| Amazon VPC | Provides network isolation |
+| Subnets | Separate resources based on network requirements |
+| Security Groups | Control traffic between application tiers |
+| IAM | Manages AWS permissions |
+
+### EC2 Instances
+
+| Instance | Purpose |
+|---|---|
+| Ansible Control Node | Runs Ansible playbooks |
+| Frontend EC2 | Hosts React application using Nginx |
+| Backend EC2 | Runs Flask application using Gunicorn |
+
+### Database Configuration
+
+- Database engine: MySQL
+- Database name: `student_management`
+- Database port: `3306`
+- Database host: Amazon RDS endpoint
+
+The backend EC2 instance connects to RDS using the configured database credentials.
+
+---
 
 ## Project Structure
 
@@ -76,120 +127,112 @@ ansible-three-tier-lab/
 ├── site.yml
 │
 ├── app/
-│   └── backend/
-│       └── Flask application source code
+│   ├── backend/
+│   │   ├── app.py
+│   │   ├── requirements.txt
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── other Flask files
+│   │
+│   └── frontend/
+│       ├── package.json
+│       ├── package-lock.json
+│       ├── index.html
+│       ├── src/
+│       ├── public/
+│       └── other React files
 │
-├── backend/
-│   ├── tasks/
-│   │   └── main.yml
-│   ├── handlers/
-│   │   └── main.yml
-│   ├── templates/
-│   ├── files/
-│   ├── defaults/
-│   │   └── main.yml
-│   └── README.md
-│
-├── frontend/
-│   ├── tasks/
-│   │   └── main.yml
-│   ├── handlers/
-│   │   └── main.yml
-│   ├── templates/
-│   ├── files/
-│   └── defaults/
-│       └── main.yml
+├── roles/
+│   │
+│   ├── backend/
+│   │   ├── tasks/
+│   │   │   └── main.yml
+│   │   ├── handlers/
+│   │   │   └── main.yml
+│   │   ├── templates/
+│   │   ├── files/
+│   │   ├── defaults/
+│   │   │   └── main.yml
+│   │   └── README.md
+│   │
+│   └── frontend/
+│       ├── tasks/
+│       │   └── main.yml
+│       ├── handlers/
+│       │   └── main.yml
+│       ├── templates/
+│       ├── files/
+│       ├── defaults/
+│       │   └── main.yml
+│       └── README.md
 │
 └── README.md
 ```
 
-*Note: Adjust the structure above if your actual repository contains additional roles or files.*
+### Understanding the Structure
 
-## AWS Infrastructure Setup
+**`app/`**
 
-The project uses the following AWS resources:
+Contains the actual application source code.
 
-### 1. EC2 Instances
+- `app/backend/` – Flask application.
+- `app/frontend/` – React application.
 
-Separate EC2 instances are provisioned for the frontend, backend, and Ansible control node.
+**`roles/`**
 
-| Instance | Purpose |
-|---|---|
-| Ansible Control Node | Executes Ansible playbooks |
-| Frontend EC2 | Hosts the React application |
-| Backend EC2 | Runs the Flask application |
+Contains Ansible deployment instructions.
 
-### 2. Amazon RDS
+- `tasks/` – Tasks executed by Ansible.
+- `handlers/` – Actions triggered when configuration changes.
+- `templates/` – Jinja2 configuration templates.
+- `files/` – Static files copied to managed servers.
+- `defaults/` – Default variables for the role.
 
-Amazon RDS MySQL is used as the centralized database server.
+**`site.yml`**
 
-Database configuration:
+The main playbook that executes the frontend and backend roles.
 
-- Database Engine: MySQL
-- Database Name: student_management
-- Database Port: 3306
-- Database Host: Amazon RDS endpoint
+---
 
-The backend EC2 instance connects to RDS using database credentials configured on the backend server.
+## How Ansible Works in This Project
 
-**Security Group Configuration**
+Ansible is a configuration management and automation tool.
 
-- Frontend: Allow HTTP traffic on port 80.
-- Backend: Allow application traffic from the frontend.
-- RDS: Allow MySQL traffic on port 3306 from the backend security group.
-- SSH: Allow port 22 only from trusted IP addresses.
+Instead of manually installing packages and configuring services on every EC2 instance, we define the configuration in YAML files.
 
-Never expose the RDS database port publicly.
+Ansible connects to the managed EC2 instances using SSH and executes the required tasks.
 
-## Ansible Configuration
+### Deployment Workflow
 
-Ansible is used to automate the deployment process.
+1. Ansible reads the inventory file.
+2. It identifies the frontend and backend EC2 instances.
+3. It connects to the instances using SSH.
+4. It executes the tasks defined in the selected role.
+5. It installs dependencies and deploys application files.
+6. It configures and starts the required services.
 
-### Inventory Configuration
+---
 
-The `inventory.yml` file defines the target EC2 instances.
+## Prerequisites
 
-Example:
+Before starting the deployment, make sure you have:
 
-```yaml
-all:
-  children:
-    frontend:
-      hosts:
-        frontend1:
-          ansible_host: FRONTEND_PUBLIC_IP
+- An AWS account.
+- Basic knowledge of EC2 and security groups.
+- Ansible installed on the control node.
+- SSH access to the EC2 instances.
+- Your Flask backend source code.
+- Your React frontend source code.
+- An Amazon RDS MySQL database.
+- Node.js and npm available on the machine used to build React.
 
-    backend:
-      hosts:
-        backend1:
-          ansible_host: BACKEND_PUBLIC_IP
+---
 
-  vars:
-    ansible_user: ec2-user
-    ansible_ssh_private_key_file: /path/to/key.pem
-```
+## Step 1: Install Ansible
 
-Replace the example IP addresses and private key path with your actual values.
+Connect to your Ansible control node.
 
-### Ansible Configuration File
-
-The `ansible.cfg` file defines the default Ansible settings.
-
-Example:
-
-```ini
-[defaults]
-inventory = inventory.yml
-host_key_checking = False
-remote_user = ec2-user
-roles_path = .
-```
-
-## Deployment Process
-
-### Step 1: Prepare the Ansible Control Node
-
-Install Ansible on the control node.
+Install Ansible on Amazon Linux:
 
 ```bash
 sudo dnf update -y
@@ -202,54 +245,152 @@ Verify the installation:
 ansible --version
 ```
 
-### Step 2: Verify EC2 Connectivity
+---
 
-Test connectivity to all managed nodes:
+## Step 2: Configure Ansible
 
-```bash
-ansible all -m ping
+### ansible.cfg
+
+Create the `ansible.cfg` file in the project root.
+
+```ini
+[defaults]
+inventory = inventory.yml
+roles_path = roles
+remote_user = ec2-user
 ```
 
-Expected result:
+This configuration tells Ansible where to find the inventory, roles, and default SSH user.
+
+### inventory.yml
+
+The inventory file contains the EC2 instances managed by Ansible.
+
+```yaml
+all:
+  children:
+
+    frontend:
+      hosts:
+        frontend1:
+          ansible_host: FRONTEND_PUBLIC_IP
+
+    backend:
+      hosts:
+        backend1:
+          ansible_host: BACKEND_PUBLIC_IP
+
+  vars:
+    ansible_user: ec2-user
+    ansible_ssh_private_key_file: /home/ec2-user/mykey.pem
+```
+
+Replace the example IP addresses and private key path with your actual values.
+
+---
+
+## Step 3: Configure the Main Playbook
+
+Create `site.yml`.
+
+```yaml
+---
+- name: Deploy Backend Application
+  hosts: backend
+  become: yes
+
+  roles:
+    - backend
+
+
+- name: Deploy Frontend Application
+  hosts: frontend
+  become: yes
+
+  roles:
+    - frontend
+```
+
+The first play deploys the backend.
+
+The second play deploys the frontend.
+
+This keeps the deployment organized and allows each tier to be managed independently.
+
+---
+
+## Step 4: Deploy the Backend
+
+The backend role automates the following tasks:
+
+- Install Python and required packages.
+- Create the application directory.
+- Copy Flask source code.
+- Create a Python virtual environment.
+- Install Python dependencies.
+- Configure database connection settings.
+- Configure Gunicorn.
+- Create a systemd service.
+- Start and enable the backend service.
+
+### Backend Application Directory
+
+The Flask application is deployed to:
 
 ```text
-frontend1 | SUCCESS => {
-    "ping": "pong"
-}
-
-backend1 | SUCCESS => {
-    "ping": "pong"
-}
+/opt/studenthub/
 ```
 
-### Step 3: Deploy the Backend
+Example:
 
-The backend Ansible role automates:
+```text
+/opt/studenthub/
+├── app.py
+├── requirements.txt
+├── models/
+├── routes/
+└── venv/
+```
 
-- Creating the backend deployment directory.
-- Installing Python and required system dependencies.
-- Uploading Flask application source code.
-- Creating a Python virtual environment.
-- Installing Python dependencies.
-- Configuring database connection settings.
-- Configuring Gunicorn.
-- Creating and managing the systemd service.
-- Starting and enabling the backend application.
+### Backend Service
 
-Run the backend deployment playbook:
+Gunicorn is used to run the Flask application.
+
+Example:
+
+```bash
+gunicorn --workers 2 --bind 0.0.0.0:5000 app:app
+```
+
+The exact command depends on the entry point of your Flask application.
+
+The backend service is managed using systemd.
+
+Example service name:
+
+```text
+studenthub.service
+```
+
+### Deploy Backend
+
+From the project root:
 
 ```bash
 ansible-playbook site.yml --limit backend
 ```
 
-### Step 4: Configure Amazon RDS Connectivity
+---
 
-Configure the backend application with the RDS connection details.
+## Step 5: Configure Amazon RDS
 
-Example environment variables:
+Amazon RDS MySQL is used as the centralized database.
 
-```env
-DB_TYPE=mysql
+The Flask application connects to RDS using the database endpoint.
+
+Example configuration:
+
+```text
 DB_HOST=YOUR_RDS_ENDPOINT
 DB_PORT=3306
 DB_NAME=student_management
@@ -257,65 +398,81 @@ DB_USER=YOUR_DB_USERNAME
 DB_PASSWORD=YOUR_DB_PASSWORD
 ```
 
-Keep database credentials secure. Do not commit `.env` files or passwords to GitHub.
+Configure these values securely in the backend application.
 
-Verify database connectivity from the backend instance.
+### RDS Security Group
 
-### Step 5: Deploy the Frontend
+Allow inbound MySQL traffic:
 
-The frontend Ansible role automates:
+```text
+Type: MySQL
+Port: 3306
+Source: Backend EC2 Security Group
+```
 
-- Installing Nginx.
-- Creating the frontend deployment directory.
-- Uploading the React production build.
-- Configuring Nginx.
-- Configuring frontend-to-backend API communication.
-- Starting and enabling the Nginx service.
+Do not allow MySQL traffic from the entire internet.
 
-The React production build is generated using:
+---
+
+## Step 6: Build the React Frontend
+
+Move into the frontend application directory:
+
+```bash
+cd app/frontend
+```
+
+Install dependencies:
 
 ```bash
 npm install
+```
+
+Generate the production build:
+
+```bash
 npm run build
 ```
 
-The generated `dist` directory is deployed to the frontend EC2 instance.
+For a Vite application, the production files are generated inside:
 
-Run the frontend deployment:
+```text
+app/frontend/dist/
+```
+
+The `dist/` directory contains the static files that Nginx will serve.
+
+---
+
+## Step 7: Deploy the Frontend
+
+The frontend role automates:
+
+- Install Nginx.
+- Create the frontend deployment directory.
+- Copy the React production build.
+- Configure Nginx.
+- Start and enable Nginx.
+
+The React production files are deployed to:
+
+```text
+/usr/share/nginx/html/
+```
+
+### Deploy Frontend
+
+From the project root:
 
 ```bash
 ansible-playbook site.yml --limit frontend
 ```
 
-### Step 6: Verify Application Services
+---
 
-Check Nginx:
+## Step 8: Deploy the Complete Application
 
-```bash
-sudo systemctl status nginx
-```
-
-Check the backend service:
-
-```bash
-sudo systemctl status studenthub
-```
-
-Check the backend API:
-
-```bash
-curl http://localhost:5000
-```
-
-Check the frontend:
-
-```bash
-curl http://localhost
-```
-
-## Running the Complete Deployment
-
-To deploy both frontend and backend using Ansible:
+To deploy both frontend and backend:
 
 ```bash
 ansible-playbook site.yml
@@ -333,69 +490,123 @@ To deploy only the frontend:
 ansible-playbook site.yml --limit frontend
 ```
 
-## Application Testing
+---
 
-After successful deployment:
+## Step 9: Verify the Deployment
 
-1. Open the frontend EC2 public IP address in a browser.
-2. Verify that the React application loads.
-3. Test student registration and login.
-4. Test the admin login.
-5. Verify that frontend API requests reach the Flask backend.
-6. Verify that backend requests successfully connect to Amazon RDS.
-7. Confirm that application data is stored in the RDS database.
-
-## Security Best Practices
-
-- Use SSH key-based authentication.
-- Restrict SSH access to trusted IP addresses.
-- Never expose database credentials in GitHub.
-- Use security group references for EC2-to-RDS communication.
-- Keep the RDS database private.
-- Use HTTPS with an SSL/TLS certificate for production.
-- Store sensitive credentials using Ansible Vault or AWS Secrets Manager.
-- Apply least-privilege IAM policies.
-- Avoid using unrestricted inbound security group rules.
-
-## Troubleshooting
-
-### Ansible SSH Connection Failure
-
-Check SSH connectivity:
+### Test Ansible Connectivity
 
 ```bash
-ssh -i key.pem ec2-user@EC2_PUBLIC_IP
+ansible all -m ping
 ```
 
-Verify the inventory file and private key permissions.
+Expected output:
 
-### Nginx Not Starting
+```text
+frontend1 | SUCCESS => {
+    "ping": "pong"
+}
 
-Check Nginx configuration:
+backend1 | SUCCESS => {
+    "ping": "pong"
+}
+```
+
+### Check Nginx
+
+On the frontend EC2 instance:
+
+```bash
+sudo systemctl status nginx
+```
+
+Test the Nginx configuration:
 
 ```bash
 sudo nginx -t
 ```
 
-Check service logs:
+### Check Backend Service
 
-```bash
-sudo journalctl -u nginx -xe
-```
-
-### Backend Service Failure
-
-Check the service:
+On the backend EC2 instance:
 
 ```bash
 sudo systemctl status studenthub
 ```
 
-View application logs:
+View backend logs:
 
 ```bash
 sudo journalctl -u studenthub -f
 ```
+
+### Test Backend API
+
+```bash
+curl http://localhost:5000
+```
+
+Use an actual API endpoint if the application does not provide a root endpoint.
+
+### Test Frontend
+
+```bash
+curl http://localhost
+```
+
+Open the frontend EC2 public IP address in your browser.
+
+---
+
+## Security Best Practices
+
+- Use SSH key-based authentication.
+- Restrict SSH access to trusted IP addresses.
+- Keep the RDS database private.
+- Allow database access only from the backend security group.
+- Never expose port 3306 publicly.
+- Do not commit database passwords to GitHub.
+- Use AWS Secrets Manager or another secure secrets management solution.
+- Apply least-privilege IAM permissions.
+- Use HTTPS for production applications.
+- Keep EC2 instances and application dependencies updated.
+
+---
+
+## Troubleshooting
+
+### Ansible SSH Connection Failure
+
+Test SSH connectivity:
+
+```bash
+ssh -i mykey.pem ec2-user@EC2_PUBLIC_IP
+```
+
+Check:
+
+- EC2 IP address.
+- SSH username.
+- Private key path.
+- Security group rules.
+- Network connectivity.
+
+### Nginx Not Starting
+
+```bash
+sudo nginx -t
+sudo systemctl status nginx
+sudo journalctl -u nginx -xe
+```
+
+### Backend Service Failure
+
+```bash
+sudo systemctl status studenthub
+sudo journalctl -u studenthub -f
+```
+
+Check the Gunicorn command, Python dependencies, application entry point, and database configuration.
 
 ### RDS Connection Failure
 
@@ -404,39 +615,41 @@ Verify:
 - RDS endpoint.
 - Database username and password.
 - Database name.
-- RDS security group inbound rules.
 - Backend security group.
+- RDS security group.
 - MySQL port 3306 connectivity.
-
-## Technologies Learned
-
-Through this project, the following concepts are demonstrated:
-
-- AWS EC2 instance management.
-- Amazon RDS MySQL configuration.
-- Three-tier application architecture.
-- Ansible inventory management.
-- Ansible playbooks and roles.
-- Automated application deployment.
-- Linux service management using systemd.
-- Nginx web server configuration.
-- Flask backend deployment.
-- Gunicorn application serving.
-- React production build deployment.
-- AWS security groups.
-- EC2-to-RDS connectivity.
-- Git and GitHub version control.
-
-## Conclusion
-
-This project demonstrates how Ansible can automate the deployment of a full-stack web application on AWS using a three-tier architecture.
-
-By separating the frontend, backend, and database layers, the application becomes easier to manage, maintain, troubleshoot, and scale.
-
-The project also provides practical experience with AWS infrastructure, configuration management, application deployment, and cloud database integration.
 
 ---
 
-**Author:** Binil
+## What I Learned
 
+Through this project, I gained practical experience with:
+
+- AWS EC2 and Amazon RDS.
+- Three-tier application architecture.
+- Ansible inventory and playbooks.
+- Ansible roles and reusable automation.
+- Linux package and service management.
+- Nginx configuration.
+- Flask and Gunicorn deployment.
+- React production builds.
+- AWS security groups.
+- EC2-to-RDS connectivity.
+- Git and GitHub.
+
+---
+
+## Conclusion
+
+This project demonstrates how Ansible can simplify the deployment of a full-stack web application on AWS.
+
+By separating the frontend, backend, and database tiers, the application becomes easier to manage, maintain, and troubleshoot.
+
+Using Ansible roles helps organize deployment tasks into reusable components and reduces manual configuration across EC2 instances.
+
+The project provides hands-on experience with AWS infrastructure, Linux administration, configuration management, and DevOps automation.
+
+---
+
+**Author:** Binil  
 **Project:** AWS Three-Tier Architecture Deployment Using Ansible
